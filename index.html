@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="2612021400">
+<meta name="app-build" content="2612021440">
 <meta name="theme-color" content="#16241f">
 <meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><meta name="darkreader-lock">
 <link rel="manifest" href="manifest.json">
@@ -2134,6 +2134,8 @@ html[data-theme=dark] #kAdvDot.kbd{color:#2b0d08;font-weight:800}
 @media (prefers-color-scheme:dark){html:not([data-theme=light]) #kAdvDot.kbd{color:#2b0d08;font-weight:800}}
 
 /* ===== 2026-12-02 Windows 11 느낌 — 맨 아래에 덧붙인 것이라 지우면 이전 모양으로 돌아갑니다 ===== */
+@font-face{font-family:"Pretendard";font-weight:400;font-style:normal;font-display:swap;src:local("Pretendard Regular"),local("Pretendard-Regular"),url("fonts/Pretendard-Regular.woff2") format("woff2")}
+@font-face{font-family:"Pretendard";font-weight:600 900;font-style:normal;font-display:swap;src:local("Pretendard Bold"),local("Pretendard-Bold"),url("fonts/Pretendard-Bold.woff2") format("woff2")}
 html{--ff-w11:"Pretendard","Pretendard Variable","Segoe UI Variable Text","Segoe UI","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
 html,body{font-family:var(--ff-w11)}
 :where(button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])){font-family:inherit;border-radius:10px}
@@ -14863,7 +14865,7 @@ var LS=window.localStorage;function g(k,d){try{var v=LS.getItem(k);return v==nul
  if(o.m!=null){var mm={};o.m.split(',').forEach(function(i){if(i)mm[i]=true});s('muniOn',mm)}
  history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
 var KEY=g('key',''),DOM=g('dom',location.hostname||'localhost');
-var BUILD="2612021400";var THEME=g('theme','auto');function applyTheme(m){THEME=m;s('theme',m);try{refreshVec()}catch(e){}if(m==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',m);var d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=d?'#16241f':'#f4f6f3';document.querySelectorAll('#themeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.th===m)})}
+var BUILD="2612021440";var THEME=g('theme','auto');function applyTheme(m){THEME=m;s('theme',m);try{refreshVec()}catch(e){}if(m==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',m);var d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=d?'#16241f':'#f4f6f3';document.querySelectorAll('#themeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.th===m)})}
 applyTheme(THEME);
 var BASE=g('base','Base');if(['Base','Satellite','SatLabel','white','none'].indexOf(BASE)<0)BASE='Base';
 // 레이어: id, 이름, 표시 WMS 이름, 조회용 data 코드
@@ -17445,7 +17447,8 @@ function lines(){var base=$('bjBase').value.trim(),a=[];$('bjTx').value.split(/\
 /* v17: 업데이트 내용 · 저장 공간 */
 (function(){var $=function(i){return document.getElementById(i)};
  window.__ver='2026-11-24j';var LOGV='2026-11-24j',CH=[
- ['2026.12.02 (윈도우 11 느낌)',['버튼·입력칸 모서리를 더 둥글게, 얇고 부드러운 스크롤바, 마우스를 올릴 때 색이 부드럽게 바뀌게 했습니다. 글꼴은 Pretendard·Segoe UI를 우선 쓰고 없으면 기존 글꼴을 씁니다.']],
+ ['2026.12.02 (글꼴 같이 올림)',['Pretendard 글꼴 파일(fonts 폴더)을 같이 올려 모든 기기에서 같은 글꼴로 보입니다. 글꼴을 못 받으면 기존 글꼴로 표시됩니다.']],
+  ['2026.12.02 (윈도우 11 느낌)',['버튼·입력칸 모서리를 더 둥글게, 얇고 부드러운 스크롤바, 마우스를 올릴 때 색이 부드럽게 바뀌게 했습니다. 글꼴은 Pretendard·Segoe UI를 우선 쓰고 없으면 기존 글꼴을 씁니다.']],
   ['2026.12.02 (글자 가독성)',['설정·레이어 안쪽의 작은 안내 글자와 축척 글자를 조금 키우고, 어두운 화면에서 꺼진 레이어 이름과 \'새 소식\' 표시가 흐리던 것을 또렷하게 했습니다.']],
   ['2026.12.02 (화면 다듬기)',['왼쪽 아래 버튼 묶음을 반투명으로 바꾸고 크기·간격을 조금 줄여 지도가 덜 가립니다. 하단 카드의 축척·가로 길이·범례 글자를 더 또렷하게 했습니다.']],
   ['2026.11.24 (필지 조회 속도 · 토지대장 대체)',['내 SHP 레이어 설정에서 선 종류를 파선·점선 등으로 고르면 "선 조각 길이"와 "선 사이 간격"을 25~500%로 따로 조절할 수 있습니다(지적선·지구단위계획구역 스타일에도 같은 조절을 넣었습니다). 점 자료가 없는 레이어에서는 쓸모없던 "점 크기" 줄을 숨겼습니다.','V-World가 올해 공시지가 요청에 답을 주지 않으면 정보창 전체가 "조회 중…"에 멈추던 문제를 고쳤습니다. 공시지가는 최근 5년을 한꺼번에 물어 최신 값을 쓰고, 정보창은 답이 오는 대로 바로 채웁니다. 응답이 없는 요청은 8초 뒤 포기합니다.','토지대장(면적·지목·소유)이 비어 오면 토지소유정보, 토지특성 순으로 대신 조회합니다.','필지를 누르면 V-World에 다시 묻지 않고 화면에 이미 받아 둔 지적도에서 바로 찾습니다. 필지 찾기에 걸리던 1~2초가 사라지고, "조회 중" 화면이 한 번 덜 바뀝니다.','정보창이 조회 중에 꿈틀대던 원인 세 가지를 고쳤습니다: 글자 크기 맞춤이 0.06초 늦게 적용돼 위쪽 요약이 3px씩 오르내리던 것, "모두 접기" 단추가 0.09초마다 스스로를 다시 그리던 것, "더 보기" 접기가 늦게 적용돼 카드가 나왔다 사라지던 것. 조회 중 자리표시는 지난번 정보창의 카드 모양·높이를 그대로 써서 결과가 들어와도 거의 움직이지 않고, 아직 안 온 값은 "정보 없음" 대신 "조회 중…"으로 보입니다. "최근 V-World 응답"에 필지 조회 시간(토지대장·용도지역·공시지가·전체)이 남습니다.','필지를 누른 뒤 정보창이 여러 번 통째로 다시 그려지며 들썩이던 것을 줄였습니다. 조회 중에는 위쪽 요약만 그 자리에서 채우고, 아래 카드는 한 번에 부드럽게 나타납니다. 4.5초가 지나도 답이 없는 항목이 있으면 먼저 받은 내용으로 표시하고, 늦게 온 내용은 스크롤 위치를 유지한 채 채웁니다. 창이 열릴 때도 살짝 페이드됩니다.','연결 상태 확인에 토지소유정보·토지특성 API 항목을 추가하고, "최근 V-World 응답"에 이상한 응답의 실제 내용을 보여 줍니다.']],
