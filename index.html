@@ -14865,7 +14865,7 @@ var LS=window.localStorage;function g(k,d){try{var v=LS.getItem(k);return v==nul
  if(o.m!=null){var mm={};o.m.split(',').forEach(function(i){if(i)mm[i]=true});s('muniOn',mm)}
  history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
 var KEY=g('key',''),DOM=g('dom',location.hostname||'localhost');
-var BUILD="2612081540";var THEME=g('theme','auto');function applyTheme(m){THEME=m;s('theme',m);try{refreshVec()}catch(e){}if(m==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',m);var d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=d?'#16241f':'#f4f6f3';document.querySelectorAll('#themeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.th===m)})}
+var BUILD="2612081550";var THEME=g('theme','auto');function applyTheme(m){THEME=m;s('theme',m);try{refreshVec()}catch(e){}if(m==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',m);var d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=d?'#16241f':'#f4f6f3';document.querySelectorAll('#themeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.th===m)})}
 applyTheme(THEME);
 var BASE=g('base','Base');if(['Base','Satellite','SatLabel','white','none'].indexOf(BASE)<0)BASE='Base';
 // 레이어: id, 이름, 표시 WMS 이름, 조회용 data 코드
@@ -16420,10 +16420,13 @@ var camH=null,camLL=null;function camGo(){try{window.__oriEnsure&&window.__oriEn
 window.__qjUpd=function(){var a=$('qJk'),b=$('qJb'),c=window.__cadChk&&window.__cadChk();if(a)a.classList.toggle('on',!!c);if(b)b.classList.toggle('on',!!(window.__jbGet&&window.__jbGet()))};$('qJk').onclick=function(){window.__cadSet(!window.__cadChk());window.__qjUpd()};$('qJb').onclick=function(){window.__jbSet(!window.__jbGet());window.__qjUpd()};window.__qjUpd();
 $('trkCam').onclick=camGo;$('qCam').onclick=camGo;
 $('trkFile').onchange=function(){var f=this.files&&this.files[0],self=this;if(!f)return;
- function put(ll){shrink(f,function(d){keepOrig(f,function(pk){self.value='';if(!d){status('사진을 읽지 못했습니다');return}saveShot(d,ll,Date.now(),rec&&rec.t0,camH!=null?camH:(window.__gps&&window.__gps().hdg),pk)})})}
+ function put(ll){shrink(f,function(d){keepOrig(f,function(pk){self.value='';if(!d){status('사진을 읽지 못했습니다');return}saveShot(d,ll,ET||Date.now(),rec&&rec.t0,EG?EA:(camH!=null?camH:(window.__gps&&window.__gps().hdg)),pk);if(EG)try{map.setView(ll,Math.max(map.getZoom(),18))}catch(e){}})})}
+ /* 사진에 촬영 좌표가 있으면 기기 위치보다 먼저 씀 */
+ var EG=false,ET=null,EA=null,rd=new FileReader();rd.onload=function(){var ex=exifAll(rd.result);if(ex.lat!=null){EG=true;ET=ex.t;EA=ex.az;return put([ex.lat,ex.lng])}noGps()};rd.onerror=function(){noGps()};rd.readAsArrayBuffer(f);
+ function noGps(){
  if(camLL)return put(camLL);var l=rec&&rec.pts[rec.pts.length-1];if(l)return put([l[0],l[1]]);
  if(!navigator.geolocation){status('위치를 알 수 없어 붙이지 못했습니다');self.value='';return}
- navigator.geolocation.getCurrentPosition(function(p){put([p.coords.latitude,p.coords.longitude])},function(){self.value='';status('위치를 가져오지 못했습니다')},{enableHighAccuracy:true,timeout:15000})};
+ navigator.geolocation.getCurrentPosition(function(p){put([p.coords.latitude,p.coords.longitude])},function(){self.value='';status('위치를 가져오지 못했습니다')},{enableHighAccuracy:true,timeout:15000})}};
 function exifAll(buf){var R={t:null,lat:null,lng:null,az:null};try{var v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return R;var o=2;
  while(o<v.byteLength-4){var m=v.getUint16(o),len=v.getUint16(o+2);if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){var b=o+10,le=v.getUint16(b)===0x4949,u16=function(p){return v.getUint16(p,le)},u32=function(p){return v.getUint32(p,le)};
   function rat(p){var d=u32(p+4);return d?u32(p)/d:0}
@@ -17473,7 +17476,7 @@ function lines(){var base=$('bjBase').value.trim(),a=[];$('bjTx').value.split(/\
 /* v17: 업데이트 내용 · 저장 공간 */
 (function(){var $=function(i){return document.getElementById(i)};
  window.__ver='2026-11-24j';var LOGV='2026-11-24j',CH=[
- ['2026.12.08 (사진 원본 받기 · 추가 위치)',['위치정보가 없는 사진을 올리면 지도 가운데에 두고 끝내지 않고, 찍은 곳을 눌러 지정합니다.','사진을 크게 보면 "원본 저장" 버튼이 있습니다. 사진에 위치가 없으면 메모 핀 좌표를 넣어 저장합니다.','"다른 기기와 바로 주고받기"에서 사진 원본도 함께 보냅니다.','새 메모에서 "+ 사진 추가"로 GPS가 있는 사진을 넣으면, 사진을 찍은 위치로 핀을 옮깁니다(100m 넘게 다를 때).']],
+ ['2026.12.08 (사진 원본 받기 · 추가 위치)',['카메라 버튼으로 넣은 사진도 사진의 촬영 좌표를 먼저 씁니다.','위치정보가 없는 사진을 올리면 지도 가운데에 두고 끝내지 않고, 찍은 곳을 눌러 지정합니다.','사진을 크게 보면 "원본 저장" 버튼이 있습니다. 사진에 위치가 없으면 메모 핀 좌표를 넣어 저장합니다.','"다른 기기와 바로 주고받기"에서 사진 원본도 함께 보냅니다.','새 메모에서 "+ 사진 추가"로 GPS가 있는 사진을 넣으면, 사진을 찍은 위치로 핀을 옮깁니다(100m 넘게 다를 때).']],
  ['2026.12.02 (글꼴 같이 올림)',['Pretendard 글꼴 파일(fonts 폴더)을 같이 올려 모든 기기에서 같은 글꼴로 보입니다. 글꼴을 못 받으면 기존 글꼴로 표시됩니다.']],
   ['2026.12.02 (윈도우 11 느낌)',['버튼·입력칸 모서리를 더 둥글게, 얇고 부드러운 스크롤바, 마우스를 올릴 때 색이 부드럽게 바뀌게 했습니다. 글꼴은 Pretendard·Segoe UI를 우선 쓰고 없으면 기존 글꼴을 씁니다.']],
   ['2026.12.02 (글자 가독성)',['설정·레이어 안쪽의 작은 안내 글자와 축척 글자를 조금 키우고, 어두운 화면에서 꺼진 레이어 이름과 \'새 소식\' 표시가 흐리던 것을 또렷하게 했습니다.']],
