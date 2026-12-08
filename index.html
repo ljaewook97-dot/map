@@ -14865,7 +14865,7 @@ var LS=window.localStorage;function g(k,d){try{var v=LS.getItem(k);return v==nul
  if(o.m!=null){var mm={};o.m.split(',').forEach(function(i){if(i)mm[i]=true});s('muniOn',mm)}
  history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
 var KEY=g('key',''),DOM=g('dom',location.hostname||'localhost');
-var BUILD="2612021440";var THEME=g('theme','auto');function applyTheme(m){THEME=m;s('theme',m);try{refreshVec()}catch(e){}if(m==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',m);var d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=d?'#16241f':'#f4f6f3';document.querySelectorAll('#themeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.th===m)})}
+var BUILD="2612081520";var THEME=g('theme','auto');function applyTheme(m){THEME=m;s('theme',m);try{refreshVec()}catch(e){}if(m==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',m);var d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=d?'#16241f':'#f4f6f3';document.querySelectorAll('#themeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.th===m)})}
 applyTheme(THEME);
 var BASE=g('base','Base');if(['Base','Satellite','SatLabel','white','none'].indexOf(BASE)<0)BASE='Base';
 // 레이어: id, 이름, 표시 WMS 이름, 조회용 data 코드
@@ -16344,7 +16344,9 @@ $('memAdd').onclick=function(){$('memFile').click()};
 var ORIG_ON=g('origOn',true);
 function keepOrig(f,cb){if(!ORIG_ON||!f){cb(null);return}var k='o'+Date.now()+Math.floor(Math.random()*99999);dbPut('orig',{id:k,blob:f,name:f.name||'',type:f.type||'image/jpeg'},function(ok){cb(ok?k:null)})}
 $('memFile').onchange=function(){var fs=[].slice.call(this.files||[]),self=this,n=0;if(!fs.length)return;$('memInfo').textContent='사진 처리 중…';fs.forEach(function(f){var r=new FileReader();r.onload=function(){var ex=exifAll(r.result);if(ex.az!=null&&curAz==null){curAz=((ex.az%360)+360)%360;renderAz()}
-  shrink(f,function(d){keepOrig(f,function(k){if(d){curPh.push(d);curPo.push(k)}if(++n===fs.length){renderPh();$('memInfo').textContent='사진 '+curPh.length+'장'+(ORIG_ON?' (원본 보관)':'');self.value=''}})})};r.readAsArrayBuffer(f)})};
+  /* 새 메모: 사진의 촬영 위치가 찍은 자리와 100m 넘게 다르면 촬영 위치로 옮김 */
+  if(cur&&cur.isNew&&!cur.gx&&ex.lat!=null){cur.gx=1;if(map.distance([cur.lat,cur.lng],[ex.lat,ex.lng])>100){cur.lat=+ex.lat.toFixed(7);cur.lng=+ex.lng.toFixed(7);cur.mvd=1;map.setView([cur.lat,cur.lng],Math.max(map.getZoom(),18))}}
+  shrink(f,function(d){keepOrig(f,function(k){if(d){curPh.push(d);curPo.push(k)}if(++n===fs.length){renderPh();$('memInfo').textContent='사진 '+curPh.length+'장'+(ORIG_ON?' (원본 보관)':'')+(cur&&cur.mvd?' · 사진 촬영 위치로 옮겼습니다':'');self.value=''}})})};r.readAsArrayBuffer(f)})};
 $('memCancel').onclick=function(){$('memModal').hidden=true};
 $('memSave').onclick=function(){if(!cur)return;var t=$('memText').value.trim();if(!t&&!curPh.length&&!curChk.length&&curAz==null){$('memInfo').textContent='글, 사진, 점검 항목 중 하나는 넣어 주세요';return}
  var o={id:cur.id,t:cur.t,lat:cur.lat,lng:cur.lng,text:t,photos:curPh.slice(),po:curPo.slice(),chk:curChk.slice(),az:curAz,u:Date.now()};if(curCol)o.col=curCol;if(cur.jb){o.jb=cur.jb;o.jn=cur.jn||''}if(cur.sg)o.sg=cur.sg;(function(){var w=parseInt($('memNo').value,10);if(w>0&&w!==cur.no){var oth=MEM.filter(function(x){return x.no===w&&x.id!==cur.id})[0];if(oth){oth.no=cur.no||nextNo();dbPut('memo',oth)}o.no=w}else if(cur.no)o.no=cur.no})();if(cur.trk)o.trk=cur.trk;dbPut('memo',o,function(ok){if(!ok){$('memInfo').textContent='저장 실패 (저장 공간 확인)';return}$('memModal').hidden=true;loadMem(refresh);status('메모를 저장했습니다')})};
@@ -17447,6 +17449,7 @@ function lines(){var base=$('bjBase').value.trim(),a=[];$('bjTx').value.split(/\
 /* v17: 업데이트 내용 · 저장 공간 */
 (function(){var $=function(i){return document.getElementById(i)};
  window.__ver='2026-11-24j';var LOGV='2026-11-24j',CH=[
+ ['2026.12.08 (사진 추가 위치)',['새 메모에서 "+ 사진 추가"로 GPS가 있는 사진을 넣으면, 사진을 찍은 위치로 핀을 옮깁니다(100m 넘게 다를 때).']],
  ['2026.12.02 (글꼴 같이 올림)',['Pretendard 글꼴 파일(fonts 폴더)을 같이 올려 모든 기기에서 같은 글꼴로 보입니다. 글꼴을 못 받으면 기존 글꼴로 표시됩니다.']],
   ['2026.12.02 (윈도우 11 느낌)',['버튼·입력칸 모서리를 더 둥글게, 얇고 부드러운 스크롤바, 마우스를 올릴 때 색이 부드럽게 바뀌게 했습니다. 글꼴은 Pretendard·Segoe UI를 우선 쓰고 없으면 기존 글꼴을 씁니다.']],
   ['2026.12.02 (글자 가독성)',['설정·레이어 안쪽의 작은 안내 글자와 축척 글자를 조금 키우고, 어두운 화면에서 꺼진 레이어 이름과 \'새 소식\' 표시가 흐리던 것을 또렷하게 했습니다.']],
