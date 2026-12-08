@@ -14872,7 +14872,7 @@ var LS=window.localStorage;function g(k,d){try{var v=LS.getItem(k);return v==nul
  if(o.m!=null){var mm={};o.m.split(',').forEach(function(i){if(i)mm[i]=true});s('muniOn',mm)}
  history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
 var KEY=g('key',''),DOM=g('dom',location.hostname||'localhost');
-var BUILD="2612081635";var THEME=g('theme','auto');function applyTheme(m){THEME=m;s('theme',m);try{refreshVec()}catch(e){}if(m==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',m);var d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=d?'#16241f':'#f4f6f3';document.querySelectorAll('#themeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.th===m)})}
+var BUILD="2612081640";var THEME=g('theme','auto');function applyTheme(m){THEME=m;s('theme',m);try{refreshVec()}catch(e){}if(m==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',m);var d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=d?'#16241f':'#f4f6f3';document.querySelectorAll('#themeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.th===m)})}
 applyTheme(THEME);
 var BASE=g('base','Base');if(['Base','Satellite','SatLabel','white','none'].indexOf(BASE)<0)BASE='Base';
 // 레이어: id, 이름, 표시 WMS 이름, 조회용 data 코드
@@ -16439,11 +16439,14 @@ $('memUp').onclick=function(){$('memUpFile').click()};
 $('memUpFile').onchange=function(){var fs=[].slice.call(this.files||[]),self=this,n=0,gp=0,nogp=0,dir=0,NG=[],c=map.getCenter();if(!fs.length)return;status('사진을 올리는 중…');
  fs.forEach(function(f){var r=new FileReader();r.onload=function(){var ex=exifAll(r.result),has=ex.lat!=null;shrink(f,function(d){keepOrig(f,function(pk){if(d){var t=ex.t||f.lastModified||Date.now(),o={id:'m'+t+Math.floor(Math.random()*99999),t:t,lat:+(has?ex.lat:c.lat).toFixed(7),lng:+(has?ex.lng:c.lng).toFixed(7),text:'',photos:[d],po:[pk],az:ex.az!=null?((ex.az%360)+360)%360:null,vp:has,u:Date.now()};if(has)gp++;else{nogp++;NG.push(o)}if(ex.az!=null)dir++;dbPut('memo',o,function(){if(++n===fs.length)fin()})}else if(++n===fs.length)fin()})})};r.readAsArrayBuffer(f)});
  function fin(){self.value='';loadMem(function(){refresh();if(NG.length){var h=NG[0];$('memMv').onclick.call({},cur=h);pmM._grp=NG;status('위치정보가 없는 사진 '+NG.length+'장 · 지도에서 찍은 곳을 누른 뒤 확인을 눌러 주세요');return}var b=MEM.filter(function(m){return m.vp}).slice(0,1)[0];if(b)try{map.setView([b.lat,b.lng],Math.max(map.getZoom(),18))}catch(e){}});status(fs.length+'장 올림 · 위치 있음 '+gp+(dir?' (방향 '+dir+')':'')+(nogp?' · 위치 없음 '+nogp+'장 · 지도를 눌러 위치를 정해 주세요':''))}};
-var camH=null,camLL=null;function camGo(){/* 아이폰: 방향 권한 요청이 먼저 뜨면 카메라가 안 열릴 수 있어 건너뜀 */try{var DO=window.DeviceOrientationEvent;if(!(DO&&typeof DO.requestPermission==='function'))window.__oriEnsure&&window.__oriEnsure()}catch(e){}var G=window.__gps&&window.__gps();camH=G&&G.hdg!=null?G.hdg:null;camLL=G&&G.on&&G.last?[G.last[0],G.last[1]]:null;$('trkFile').click()}
+var camH=null,camLL=null;var iosAsked=false;function camGo(){var DO=window.DeviceOrientationEvent,ios=!!(DO&&typeof DO.requestPermission==='function');
+ /* 아이폰: 방향 권한과 카메라를 한 번에 열 수 없어, 처음 한 번은 권한만 받고 다시 누르게 함 */
+ if(ios&&!iosAsked){iosAsked=true;DO.requestPermission().then(function(r){window.__oriEnsure&&window.__oriEnsure();status(r==='granted'?'방향을 켰습니다. 카메라 버튼을 한 번 더 눌러 주세요':'방향 권한이 꺼져 있습니다. 한 번 더 누르면 방향 없이 찍습니다')},function(){status('카메라 버튼을 한 번 더 눌러 주세요')});return}
+ try{window.__oriEnsure&&window.__oriEnsure()}catch(e){}var G=window.__gps&&window.__gps();camH=G&&G.hdg!=null?G.hdg:null;camLL=G&&G.on&&G.last?[G.last[0],G.last[1]]:null;$('trkFile').click()}
 window.__qjUpd=function(){var a=$('qJk'),b=$('qJb'),c=window.__cadChk&&window.__cadChk();if(a)a.classList.toggle('on',!!c);if(b)b.classList.toggle('on',!!(window.__jbGet&&window.__jbGet()))};$('qJk').onclick=function(){window.__cadSet(!window.__cadChk());window.__qjUpd()};$('qJb').onclick=function(){window.__jbSet(!window.__jbGet());window.__qjUpd()};window.__qjUpd();
 $('trkCam').onclick=camGo;$('qCam').onclick=camGo;
 $('trkFile').onchange=function(){var f=this.files&&this.files[0],self=this;if(!f)return;
- function put(ll){shrink(f,function(d){keepOrig(f,function(pk){self.value='';if(!d){status('사진을 읽지 못했습니다');return}saveShot(d,ll,ET||Date.now(),rec&&rec.t0,EG?EA:(camH!=null?camH:(window.__gps&&window.__gps().hdg)),pk);if(EG)try{map.setView(ll,Math.max(map.getZoom(),18))}catch(e){}})})}
+ function put(ll){shrink(f,function(d){keepOrig(f,function(pk){self.value='';if(!d){status('사진을 읽지 못했습니다');return}saveShot(d,ll,ET||Date.now(),rec&&rec.t0,EA!=null?EA:(camH!=null?camH:(window.__gps&&window.__gps().hdg)),pk);if(EG)try{map.setView(ll,Math.max(map.getZoom(),18))}catch(e){}})})}
  /* 사진에 촬영 좌표가 있으면 기기 위치보다 먼저 씀 */
  var EG=false,ET=null,EA=null,rd=new FileReader();rd.onload=function(){var ex=exifAll(rd.result);if(ex.lat!=null){EG=true;ET=ex.t;EA=ex.az;return put([ex.lat,ex.lng])}noGps()};rd.onerror=function(){noGps()};rd.readAsArrayBuffer(f);
  function noGps(){
@@ -17537,7 +17540,7 @@ function lines(){var base=$('bjBase').value.trim(),a=[];$('bjTx').value.split(/\
 /* v17: 업데이트 내용 · 저장 공간 */
 (function(){var $=function(i){return document.getElementById(i)};
  window.__ver='2026-11-24j';var LOGV='2026-11-24j',CH=[
- ['2026.12.08 (사진 원본 받기 · 추가 위치)',['아이폰에서 카메라 버튼을 누르면 방향 권한 요청 없이 바로 카메라를 엽니다.','현장 기록에 "팀 공유방"이 생겼습니다. 같은 방 번호끼리 메모가 자동으로 맞춰집니다.','펜 메모가 있는 메모는 목록에 "펜 메모 있음"이 표시됩니다.','메모 창에 "펜 메모" 칸이 생겼습니다. 펜이나 손가락으로 그리고 글과 함께 저장합니다.','카메라 버튼으로 넣은 사진도 사진의 촬영 좌표를 먼저 씁니다.','위치정보가 없는 사진을 올리면 지도 가운데에 두고 끝내지 않고, 찍은 곳을 눌러 지정합니다.','사진을 크게 보면 "원본 저장" 버튼이 있습니다. 사진에 위치가 없으면 메모 핀 좌표를 넣어 저장합니다.','"다른 기기와 바로 주고받기"에서 사진 원본도 함께 보냅니다.','새 메모에서 "+ 사진 추가"로 GPS가 있는 사진을 넣으면, 사진을 찍은 위치로 핀을 옮깁니다(100m 넘게 다를 때).']],
+ ['2026.12.08 (사진 원본 받기 · 추가 위치)',['카메라로 찍은 사진에 폰 방향이 자동으로 들어갑니다. 아이폰은 처음 한 번 방향을 허용한 뒤 버튼을 다시 누릅니다.','현장 기록에 "팀 공유방"이 생겼습니다. 같은 방 번호끼리 메모가 자동으로 맞춰집니다.','펜 메모가 있는 메모는 목록에 "펜 메모 있음"이 표시됩니다.','메모 창에 "펜 메모" 칸이 생겼습니다. 펜이나 손가락으로 그리고 글과 함께 저장합니다.','카메라 버튼으로 넣은 사진도 사진의 촬영 좌표를 먼저 씁니다.','위치정보가 없는 사진을 올리면 지도 가운데에 두고 끝내지 않고, 찍은 곳을 눌러 지정합니다.','사진을 크게 보면 "원본 저장" 버튼이 있습니다. 사진에 위치가 없으면 메모 핀 좌표를 넣어 저장합니다.','"다른 기기와 바로 주고받기"에서 사진 원본도 함께 보냅니다.','새 메모에서 "+ 사진 추가"로 GPS가 있는 사진을 넣으면, 사진을 찍은 위치로 핀을 옮깁니다(100m 넘게 다를 때).']],
  ['2026.12.02 (글꼴 같이 올림)',['Pretendard 글꼴 파일(fonts 폴더)을 같이 올려 모든 기기에서 같은 글꼴로 보입니다. 글꼴을 못 받으면 기존 글꼴로 표시됩니다.']],
   ['2026.12.02 (윈도우 11 느낌)',['버튼·입력칸 모서리를 더 둥글게, 얇고 부드러운 스크롤바, 마우스를 올릴 때 색이 부드럽게 바뀌게 했습니다. 글꼴은 Pretendard·Segoe UI를 우선 쓰고 없으면 기존 글꼴을 씁니다.']],
   ['2026.12.02 (글자 가독성)',['설정·레이어 안쪽의 작은 안내 글자와 축척 글자를 조금 키우고, 어두운 화면에서 꺼진 레이어 이름과 \'새 소식\' 표시가 흐리던 것을 또렷하게 했습니다.']],
