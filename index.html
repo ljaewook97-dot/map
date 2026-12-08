@@ -14872,7 +14872,7 @@ var LS=window.localStorage;function g(k,d){try{var v=LS.getItem(k);return v==nul
  if(o.m!=null){var mm={};o.m.split(',').forEach(function(i){if(i)mm[i]=true});s('muniOn',mm)}
  history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
 var KEY=g('key',''),DOM=g('dom',location.hostname||'localhost');
-var BUILD="2612081640";var THEME=g('theme','auto');function applyTheme(m){THEME=m;s('theme',m);try{refreshVec()}catch(e){}if(m==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',m);var d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=d?'#16241f':'#f4f6f3';document.querySelectorAll('#themeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.th===m)})}
+var BUILD="2612081645";var THEME=g('theme','auto');function applyTheme(m){THEME=m;s('theme',m);try{refreshVec()}catch(e){}if(m==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',m);var d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=d?'#16241f':'#f4f6f3';document.querySelectorAll('#themeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.th===m)})}
 applyTheme(THEME);
 var BASE=g('base','Base');if(['Base','Satellite','SatLabel','white','none'].indexOf(BASE)<0)BASE='Base';
 // 레이어: id, 이름, 표시 WMS 이름, 조회용 data 코드
@@ -16591,9 +16591,9 @@ loadMem();loadTrk();
     if(!it.memo||(l&&lu>=it.u))return nx();var m=it.memo;m.id=it.mid;m.tm=T.h;if(l){m.no=l.no;if(l.po)m.po=(m.photos||[]).map(function(p){var k=(l.photos||[]).indexOf(p);return k>=0?l.po[k]:null})}
     T.sent[m.id]=m.u||m.t;got++;dbPut('memo',m,nx)})()})})})}
  var ERR={auth:'접속 승인이 된 기기만 쓸 수 있습니다','server-old':'서버에 공유방 기능이 아직 없습니다 (관리자가 Team.gs를 배포해야 합니다)',busy:'서버가 바쁩니다. 잠시 뒤 다시 맞춥니다',big:'사진이 너무 커서 올리지 못한 메모가 있습니다'};
- function sync(){if(!T||busy)return;busy=true;var me=T;
+ function sync(){if(!T||busy)return;busy=true;last=Date.now();var me=T;
   new Promise(function(r){loadMem(r)}).then(push).then(function(up){return pull(0).then(function(dn){if(up||dn){loadMem(function(){try{refresh()}catch(e){}});if(dn)status('팀 메모 '+dn+'건을 받았습니다')}var d=new Date();say('맞춤 완료 '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' · 올림 '+up+' · 받음 '+dn)})})
-  .catch(function(e){if(T===me)say(ERR[e]||'연결되지 않았습니다. 메모는 기기에 있고, 연결되면 올립니다')}).then(function(){busy=false})}
+  .then(function(){failed=false}).catch(function(e){failed=true;if(T===me)say(ERR[e]||'연결되지 않았습니다. 메모는 기기에 있고, 연결되면 올립니다')}).then(function(){busy=false})}
  window.__teamDel=function(m){if(!T||m.tm!==T.h)return;T.del=T.del||{};T.del[m.id]=Date.now();delete T.sent[m.id];keep()};
  window.__teamOpen=function(){draw();dlg.hidden=false;sync()};
  $('tmX').onclick=function(){dlg.hidden=true};$('tmNow').onclick=function(){say('맞추는 중…');sync()};
@@ -16601,7 +16601,11 @@ loadMem();loadTrk();
  $('tmGo').onclick=function(){var n=$('tmName').value.trim(),c=$('tmCode').value.trim();if(!n||c.length<6){say('이름과 6자 이상의 방 번호를 넣어 주세요');return}
   crypto.subtle.digest('SHA-256',new TextEncoder().encode('ddm-team:'+c.toLowerCase())).then(function(b){var h=[].map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
    T={h:h,code:c,name:n,at:Date.now(),old:$('tmOld').checked,seq:0,sent:{},del:{}};keep();note='맞추는 중…';draw();sync()})};
- setInterval(function(){if(T&&!document.hidden&&navigator.onLine!==false)sync()},15000);window.addEventListener('online',sync);setTimeout(sync,4000);
+ /* 저장·삭제는 1초 안에 올리고, 받기는 5초마다. 실패하면 5초 뒤 다시 */
+ var last=0,failed=false;
+ function dirty(){return Object.keys(T.del||{}).length>0||MEM.some(function(m){return mine(m)&&!m._mv&&T.sent[m.id]!==(m.u||m.t)})}
+ setInterval(function(){if(!T||busy||document.hidden||navigator.onLine===false)return;var w=Date.now()-last;if(w>=5000||(!failed&&dirty())){last=Date.now();sync()}},1000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)sync()});window.addEventListener('online',sync);setTimeout(sync,4000);
 })();
 try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 window.__fld={parseLL:parseLL};
@@ -17540,7 +17544,7 @@ function lines(){var base=$('bjBase').value.trim(),a=[];$('bjTx').value.split(/\
 /* v17: 업데이트 내용 · 저장 공간 */
 (function(){var $=function(i){return document.getElementById(i)};
  window.__ver='2026-11-24j';var LOGV='2026-11-24j',CH=[
- ['2026.12.08 (사진 원본 받기 · 추가 위치)',['카메라로 찍은 사진에 폰 방향이 자동으로 들어갑니다. 아이폰은 처음 한 번 방향을 허용한 뒤 버튼을 다시 누릅니다.','현장 기록에 "팀 공유방"이 생겼습니다. 같은 방 번호끼리 메모가 자동으로 맞춰집니다.','펜 메모가 있는 메모는 목록에 "펜 메모 있음"이 표시됩니다.','메모 창에 "펜 메모" 칸이 생겼습니다. 펜이나 손가락으로 그리고 글과 함께 저장합니다.','카메라 버튼으로 넣은 사진도 사진의 촬영 좌표를 먼저 씁니다.','위치정보가 없는 사진을 올리면 지도 가운데에 두고 끝내지 않고, 찍은 곳을 눌러 지정합니다.','사진을 크게 보면 "원본 저장" 버튼이 있습니다. 사진에 위치가 없으면 메모 핀 좌표를 넣어 저장합니다.','"다른 기기와 바로 주고받기"에서 사진 원본도 함께 보냅니다.','새 메모에서 "+ 사진 추가"로 GPS가 있는 사진을 넣으면, 사진을 찍은 위치로 핀을 옮깁니다(100m 넘게 다를 때).']],
+ ['2026.12.08 (사진 원본 받기 · 추가 위치)',['카메라로 찍은 사진에 폰 방향이 자동으로 들어갑니다. 아이폰은 처음 한 번 방향을 허용한 뒤 버튼을 다시 누릅니다.','현장 기록에 "팀 공유방"이 생겼습니다. 같은 방 번호끼리 메모가 자동으로 맞춰집니다.','팀 공유방은 저장하면 바로 올리고 5초마다 받습니다.','펜 메모가 있는 메모는 목록에 "펜 메모 있음"이 표시됩니다.','메모 창에 "펜 메모" 칸이 생겼습니다. 펜이나 손가락으로 그리고 글과 함께 저장합니다.','카메라 버튼으로 넣은 사진도 사진의 촬영 좌표를 먼저 씁니다.','위치정보가 없는 사진을 올리면 지도 가운데에 두고 끝내지 않고, 찍은 곳을 눌러 지정합니다.','사진을 크게 보면 "원본 저장" 버튼이 있습니다. 사진에 위치가 없으면 메모 핀 좌표를 넣어 저장합니다.','"다른 기기와 바로 주고받기"에서 사진 원본도 함께 보냅니다.','새 메모에서 "+ 사진 추가"로 GPS가 있는 사진을 넣으면, 사진을 찍은 위치로 핀을 옮깁니다(100m 넘게 다를 때).']],
  ['2026.12.02 (글꼴 같이 올림)',['Pretendard 글꼴 파일(fonts 폴더)을 같이 올려 모든 기기에서 같은 글꼴로 보입니다. 글꼴을 못 받으면 기존 글꼴로 표시됩니다.']],
   ['2026.12.02 (윈도우 11 느낌)',['버튼·입력칸 모서리를 더 둥글게, 얇고 부드러운 스크롤바, 마우스를 올릴 때 색이 부드럽게 바뀌게 했습니다. 글꼴은 Pretendard·Segoe UI를 우선 쓰고 없으면 기존 글꼴을 씁니다.']],
   ['2026.12.02 (글자 가독성)',['설정·레이어 안쪽의 작은 안내 글자와 축척 글자를 조금 키우고, 어두운 화면에서 꺼진 레이어 이름과 \'새 소식\' 표시가 흐리던 것을 또렷하게 했습니다.']],
