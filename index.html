@@ -14872,7 +14872,7 @@ var LS=window.localStorage;function g(k,d){try{var v=LS.getItem(k);return v==nul
  if(o.m!=null){var mm={};o.m.split(',').forEach(function(i){if(i)mm[i]=true});s('muniOn',mm)}
  history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
 var KEY=g('key',''),DOM=g('dom',location.hostname||'localhost');
-var BUILD="2612090915";var THEME=g('theme','auto');function applyTheme(m){THEME=m;s('theme',m);try{refreshVec()}catch(e){}if(m==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',m);var d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=d?'#16241f':'#f4f6f3';document.querySelectorAll('#themeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.th===m)})}
+var BUILD="2612090920";var THEME=g('theme','auto');function applyTheme(m){THEME=m;s('theme',m);try{refreshVec()}catch(e){}if(m==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',m);var d=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=d?'#16241f':'#f4f6f3';document.querySelectorAll('#themeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.th===m)})}
 applyTheme(THEME);
 var BASE=g('base','Base');if(['Base','Satellite','SatLabel','white','none','my'].indexOf(BASE)<0)BASE='Base';
 // 레이어: id, 이름, 표시 WMS 이름, 조회용 data 코드
@@ -14897,9 +14897,10 @@ function tileUrl(t,ext){return 'https://api.vworld.kr/req/wmts/1.0.0/'+KEY+'/'+t
 window.__baseL=function(){return baseL};window.__hybL=function(){return hyb};window.__baseKind=function(){return /^Sat/.test(BASE)?'sat':'png'};
 /* 내 지도(XYZ): 주소는 이 기기에만 저장 (백업·프로젝트 보내기에 넣지 않음) */
 function xyzGet(){try{return localStorage.getItem('xyzUrl')||''}catch(e){return ''}}
+function myName(){return /^https:\/\/[^\/]*\bgoogle\.com\//.test(xyzGet())?'구글 위성':'내 지도'}
 function xyzAsk(){var u=prompt('타일 주소를 붙여넣어 주세요 ({x} {y} {z} 포함, QGIS의 XYZ 연결 주소)',xyzGet());if(u===null)return false;u=u.trim();if(!/^https:\/\/\S+$/.test(u)||['{x}','{y}','{z}'].some(function(k){return u.indexOf(k)<0})){alert('https로 시작하고 {x} {y} {z}가 들어 있는 주소여야 합니다');return false}try{localStorage.setItem('xyzUrl',u)}catch(e){}return true}
 function setBase(b){if(b==='my'&&!xyzGet()&&!xyzAsk())b=BASE==='my'?'Base':BASE;BASE=b;s('base',b);if(baseL)map.removeLayer(baseL);if(hyb){map.removeLayer(hyb);hyb=null}
- try{refreshVec()}catch(e){}var LB={Base:'일반',Satellite:'위성',SatLabel:'위성+지명',white:'백지도',none:'지도 없음',my:'내 지도'};var ml=document.getElementById('mapLbl');if(ml)ml.textContent=LB[b]||b;
+ try{refreshVec()}catch(e){}var LB={Base:'일반',Satellite:'위성',SatLabel:'위성+지명',white:'백지도',none:'지도 없음',my:myName()};var xb=document.querySelector('[data-b="my"]');if(xb)xb.textContent=myName()==='구글 위성'?'구글 위성':'내 지도(XYZ)';var ml=document.getElementById('mapLbl');if(ml)ml.textContent=LB[b]||b;
  document.querySelectorAll('[data-b]').forEach(function(e){e.classList.toggle('on',e.dataset.b===b)});
  if(b==='none'||(!KEY&&b!=='my'))return;
  var sat=(b==='Satellite'||b==='SatLabel');baseL=L.tileLayer(b==='my'?xyzGet():tileUrl(sat?'Satellite':b,sat?'jpeg':'png'),{maxZoom:22,maxNativeZoom:19,zIndex:1,keepBuffer:4,updateWhenIdle:false,updateInterval:120}).addTo(map);
